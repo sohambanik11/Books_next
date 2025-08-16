@@ -1,0 +1,13 @@
+/* Plain CSS (no Tailwind) */
+:root { --fg:#0f172a; --bg:#ffffff; --muted:#475569; --border:#e2e8f0; --accent:#2563eb; }
+html, body { padding:0; margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; color:var(--fg); background:var(--bg); }
+.container { max-width: 960px; margin: 2rem auto; padding: 1rem; }
+.card { border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,.05); background:#fff }
+.row { display:flex; gap:1rem; flex-wrap:wrap; }
+.input { width: 100%; padding: .6rem .8rem; border:1px solid var(--border); border-radius: .6rem; margin-bottom: .6rem; }
+.button { padding: .6rem 1rem; border:1px solid var(--accent); color: var(--accent); background: transparent; border-radius: .6rem; cursor: pointer; }
+.button:hover { background: var(--accent); color: #fff; }
+.badge { display:inline-block; padding:.2rem .5rem; border-radius:.5rem; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; }
+.list { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 1rem; margin-top: 1rem; }
+.small { font-size:.9rem; color:var(--muted); }
+hr { border:0; border-top:1px solid var(--border); margin:1rem 0; }
