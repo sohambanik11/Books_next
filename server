@@ -1,0 +1,86 @@
+const express = require("express");
+const next = require("next");
+const { nanoid } = require("nanoid");
+
+const dev = process.env.NODE_ENV !== "production";
+const app = next({ dev });
+const handle = app.getRequestHandler();
+
+// In-memory "database"
+let books = [
+  { id: nanoid(), title: "The Pragmatic Programmer", author: "Andrew Hunt & David Thomas" },
+  { id: nanoid(), title: "Clean Code", author: "Robert C. Martin" },
+  { id: nanoid(), title: "Design Patterns", author: "Erich Gamma et al." },
+  { id: nanoid(), title: "Refactoring", author: "Martin Fowler" },
+  { id: nanoid(), title: "Introduction to Algorithms", author: "Cormen, Leiserson, Rivest, Stein" },
+  { id: nanoid(), title: "You Don't Know JS Yet", author: "Kyle Simpson" },
+  { id: nanoid(), title: "Effective Java", author: "Joshua Bloch" },
+  { id: nanoid(), title: "JavaScript: The Good Parts", author: "Douglas Crockford" }
+];
+
+app.prepare().then(() => {
+  const server = express();
+  server.use(express.json());
+
+  // Health
+  server.get("/api/health", (req, res) => res.json({ ok: true }));
+
+  // List with search + pagination
+  server.get("/api/books", (req, res) => {
+    const q = (req.query.q || "").toLowerCase();
+    const page = Math.max(parseInt(req.query.page || "1", 10), 1);
+    const pageSize = Math.max(Math.min(parseInt(req.query.pageSize || "5", 10), 50), 1);
+
+    let filtered = books;
+    if (q) {
+      filtered = books.filter(b =>
+        b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
+      );
+    }
+
+    const total = filtered.length;
+    const start = (page - 1) * pageSize;
+    const end = start + pageSize;
+    const items = filtered.slice(start, end);
+
+    res.json({ items, page, pageSize, total, totalPages: Math.ceil(total / pageSize) });
+  });
+
+  // Create
+  server.post("/api/books", (req, res) => {
+    const { title, author } = req.body || {};
+    if (!title || !author) return res.status(400).json({ error: "title and author are required" });
+    const book = { id: nanoid(), title, author };
+    books.unshift(book);
+    res.status(201).json(book);
+  });
+
+  // Update
+  server.put("/api/books/:id", (req, res) => {
+    const { id } = req.params;
+    const { title, author } = req.body || {};
+    const idx = books.findIndex(b => b.id === id);
+    if (idx === -1) return res.status(404).json({ error: "not found" });
+    if (title) books[idx].title = title;
+    if (author) books[idx].author = author;
+    res.json(books[idx]);
+  });
+
+  // Delete
+  server.delete("/api/books/:id", (req, res) => {
+    const { id } = req.params;
+    const before = books.length;
+    books = books.filter(b => b.id !== id);
+    if (books.length === before) return res.status(404).json({ error: "not found" });
+    res.status(204).end();
+  });
+
+  // Let Next.js handle all other routes
+  server.all("*", (req, res) => handle(req, res));
+
+  const port = process.env.PORT || 3000;
+  server.listen(port, (err) => {
+    if (err) throw err;
+    console.log(`> Ready on http://localhost:${port}`);
+  });
+});
